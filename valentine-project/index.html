@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Question 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Pacifico&display=swap" rel="stylesheet">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Poppins, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* BACKGROUND IMAGE */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: url("assets/us.jpg") center/cover no-repeat;
+  filter: blur(0px) brightness(0.5);
+  transform: scale(1.05);
+  z-index: -2;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,154,158,0.3), rgba(250,208,196,0.3));
+  z-index: -1;
+}
+
+.card {
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(6px);
+  border-radius: 26px;
+  box-shadow: 0 25px 60px rgba(0,0,0,0.18);
+  padding: 26px 22px 30px;
+  width: min(92vw, 440px);
+  text-align: center;
+  position: relative;
+}
+
+h1 {
+  font-family: Pacifico, cursive;
+  font-size: 2.1rem;
+  margin: 6px 0 10px;
+  color: #ff4d6d;
+}
+
+p {
+  font-size: 1.05rem;
+  color: #444;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+button {
+  border: none;
+  border-radius: 999px;
+  padding: 12px 22px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease, background .2s;
+}
+
+.primaryBtn {
+  background: linear-gradient(135deg, #ff4d6d, #ff758f);
+  color: white;
+  box-shadow: 0 10px 22px rgba(255,77,109,0.35);
+}
+
+.primaryBtn:hover { transform: scale(1.06); }
+
+#noBtn {
+  background: #f1f1f1;
+  color: #666;
+  position: relative;
+}
+
+#message {
+  margin-top: 16px;
+  font-size: 1.02rem;
+  font-weight: 500;
+  color: #ff4d6d;
+  min-height: 1.6em;
+}
+
+.heart {
+  position: absolute;
+  color: #ff4d6d;
+  font-size: 20px;
+  animation: floatUp 5s linear infinite;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(40vh) scale(0.7); opacity: 0; }
+  10% { opacity: 0.85; }
+  to { transform: translateY(-60vh) scale(1.6); opacity: 0; }
+}
+
+.progress {
+  width: 100%;
+  height: 10px;
+  background: #f2f2f2;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(135deg, #ff4d6d, #ff758f);
+  transition: width 0.4s ease;
+}
+
+ul {
+  text-align: left;
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 0.95rem;
+  color: #555;
+}
+
+footer {
+  margin-top: 12px;
+  font-size: 0.8rem;
+  color: #999;
+}
+</style>
+</head>
+<body>
+
+<audio id="bgMusic" src="assets/music.mp3" loop></audio>
+
+<div class="card" id="card">
+  <h1>Hey G ❤️</h1>
+  <p id="storyText">Loading...</p>
+
+  <div class="buttons" id="btnGroup">
+    <button id="nextBtn" class="primaryBtn">Next ➜</button>
+  </div>
+
+  <div id="message"></div>
+  <footer>Made with 💘</footer>
+</div>
+
+<script>
+const storyText = document.getElementById('storyText');
+const btnGroup = document.getElementById('btnGroup');
+const message = document.getElementById('message');
+const card = document.getElementById('card');
+const music = document.getElementById('bgMusic');
+
+let step = 0;
+let dodgeCount = 0;
+
+const steps = [
+  "Quick warning: I dare you to say no 😌",
+  "I had a question for you…",
+  "I know it’s been a long time coming but…",
+  "Will you be my Valentine, G? 💖"
+];
+
+storyText.textContent = steps[0];
+
+function startMusic() {
+  music.volume = 0.6;
+  music.play().catch(()=>{});
+}
+
+function spawnHearts(count) {
+  for (let i = 0; i < count; i++) {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = '❤';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.animationDuration = (3 + Math.random() * 3) + 's';
+    heart.style.fontSize = (14 + Math.random() * 30) + 'px';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+  }
+}
+
+function explodeHearts() {
+  spawnHearts(120);
+}
+
+function showNext() {
+  startMusic();
+  step++;
+  if (step < steps.length) {
+    storyText.textContent = steps[step];
+    spawnHearts(12);
+  }
+
+  if (step === steps.length - 1) {
+    btnGroup.innerHTML = `
+      <button id="yesBtn" class="primaryBtn">Yes 💖</button>
+      <button id="noBtn">No 🙈</button>
+    `;
+
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+
+    yesBtn.addEventListener('click', startCompatibility);
+    noBtn.addEventListener('click', moveNoBtn);
+    noBtn.addEventListener('mouseover', moveNoBtn);
+
+    function moveNoBtn() {
+      dodgeCount++;
+
+      const phrases = [
+        "Nice try 😏",
+        "Wrong button 👀",
+        "Almost 😌",
+        "Too slow 😈",
+        "You’re persistent 😂"
+      ];
+      message.textContent = phrases[dodgeCount % phrases.length];
+
+      const btnWidth = noBtn.offsetWidth;
+      const btnHeight = noBtn.offsetHeight;
+      const padding = 50;
+
+      const maxX = window.innerWidth - btnWidth - padding;
+      const maxY = window.innerHeight - btnHeight - padding;
+
+      const x = Math.random() * maxX;
+      const y = Math.random() * maxY;
+
+      noBtn.style.position = "fixed";
+      noBtn.style.transition = "left 0.4s ease, top 0.4s ease, transform 0.2s";
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+
+      spawnHearts(10);
+    }
+  }
+}
+
+document.getElementById('nextBtn').addEventListener('click', showNext);
+
+function startCompatibility() {
+  explodeHearts();
+  card.innerHTML = `
+    <h1>Analyzing Compatibility 💻💘</h1>
+    <p>Initializing romantic algorithm…</p>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <ul id="log"></ul>
+  `;
+
+  const bar = document.getElementById('bar');
+  const log = document.getElementById('log');
+
+  const logs = [
+    "✔ Calculating vibes… elite",
+    "✔ Checking humor compatibility… perfect",
+    "✔ Analyzing energy levels… aligned",
+    "✔ Measuring chemistry… unstable 🔥",
+    "✔ Cross-referencing hearts… synced 💖",
+    "✔ Predicting future memories… adorable",
+    "✔ Finalizing results…"
+  ];
+
+  let progress = 0;
+  let i = 0;
+
+  const interval = setInterval(() => {
+    progress += 6;
+    bar.style.width = progress + "%";
+
+    if (i < logs.length) {
+      const li = document.createElement("li");
+      li.textContent = logs[i];
+      log.appendChild(li);
+      spawnHearts(8);
+      i++;
+    }
+
+    if (progress >= 100) {
+      clearInterval(interval);
+      setTimeout(showResult, 2000);
+    }
+  }, 650);
+}
+
+function showResult() {
+  card.innerHTML = `
+    <h1>Compatibility: 100% 💖</h1>
+    <p>
+      You and Ream will have a great week ✨<br/>
+      Expect laughter, chaos, and unforgettable moments 💫
+    </p>
+    <div class="buttons">
+      <button class="primaryBtn" onclick="finalScreen()">Confirm 💘</button>
+    </div>
+  `;
+  explodeHearts();
+}
+
+function finalScreen() {
+  card.innerHTML = `
+    <h1>Perfect 💖</h1>
+    <p>Pick the day 👀</p>
+    <div class="buttons">
+      <button class="primaryBtn" onclick="specialMessage()">Saturday 💘</button>
+      <button class="primaryBtn" onclick="specialMessage()">Sunday 💕</button>
+    </div>
+  `;
+  explodeHearts();
+}
+
+function specialMessage() {
+  card.innerHTML = `
+    <h1>Awesome 😌💖</h1>
+    <p>Looking forward to our special week ✨</p>
+  `;
+  explodeHearts();
+}
+
+setInterval(() => spawnHearts(5), 1200);
+</script>
+</body>
+</html>
